@@ -8,7 +8,7 @@ from random import uniform
 from core import config as C
 from core.collisions import CollisionManager
 from core.commands import PlayerCommand
-from core.entities import UFO, Asteroid, Bullet, Particle, Ship
+from core.entities import UFO, Asteroid, Bullet, Particle, Ship, Powerup
 from core.utils import Countdown, Vec, rand_edge_pos, wrap_pos
 
 PlayerId = int
@@ -39,6 +39,7 @@ class World:
         self.asteroids: list[Asteroid] = []
         self.ufos: list[UFO] = []
         self.particles: list[Particle] = []
+        self.powerups: list[Powerup] = []
 
         self.scores: dict[PlayerId, int] = {}
         self.lives: dict[PlayerId, int] = {}
@@ -354,6 +355,7 @@ class World:
             self.bullets,
             self.asteroids,
             self.ufos,
+            self.powerups
         )
 
         self.events.extend(result.events)

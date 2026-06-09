@@ -56,6 +56,10 @@ HYPERSPACE_SAFE_MARGIN = 20
 SHIELD_DURATION = 3.0
 SHIELD_COOLDOWN = 10.0
 
+
+POWERUP_TTL = 20.0
+FREEZE_DURATION = 3.0
+
 # Explosion particles: (count, speed_min, speed_max, ttl)
 PARTICLE_ASTEROID = (8, 60.0, 140.0, 0.6)
 PARTICLE_UFO = (12, 100.0, 200.0, 0.8)

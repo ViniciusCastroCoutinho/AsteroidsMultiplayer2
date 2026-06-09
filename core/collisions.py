@@ -13,6 +13,7 @@ from core.entities import (
     Bullet,
     PlayerId,
     Ship,
+    Powerup,
 )
 from core.utils import Vec, rand_unit_vec
 
@@ -44,6 +45,7 @@ class CollisionManager:
         bullets: list[Bullet],
         asteroids: list[Asteroid],
         ufos: list[UFO],
+        powerups: list[Powerup]
     ) -> CollisionResult:
         result = CollisionResult()
         self._bullets_vs_asteroids(bullets, asteroids, result)
@@ -53,6 +55,7 @@ class CollisionManager:
         self._ship_vs_asteroids(ships, asteroids, result)
         self._ship_vs_ufos(ships, ufos, result)
         self._ship_vs_ufo_bullets(ships, bullets, result)
+        self._ship_vs_powerup(ships, powerups, result)
         return result
 
     def _bullets_vs_asteroids(
@@ -260,3 +263,6 @@ class CollisionManager:
                 uniform(C.AST_VEL_MIN, C.AST_VEL_MAX) * C.AST_SPLIT_SPEED_MULT
             )
             result.asteroids_to_spawn.append((pos, dirv * speed, new_size))
+
+    def _ship_vs_powerup(self, ships: dict[PlayerId, Ship], powerups: list[Powerup], result: CollisionResult): # TODO
+        pass

@@ -400,3 +400,28 @@ class UFO(Entity):
         self.cool.reset(rate)
 
         return Bullet(UFO_BULLET_OWNER, self.pos, vel, ttl=ttl)
+
+
+class Powerup(Entity): # TODO
+    def __init__(self, pos: Vec) -> None:
+        super().__init__()
+        self.pos = Vec(pos)
+        self.ttl = C.POWERUP_TTL
+
+    def update(self, dt: float) -> None:
+        """Animate the power up (gentle bob) and handle TTL."""
+        self.ttl -= dt
+        if self.ttl <= 0.0:
+            self.kill()
+            return
+
+        if self.idle_time > 0:
+            self.idle_time -= dt
+        else:
+            if self.state == "down":
+                self.pos.y -= 5
+                self.state = "up"
+            elif self.state == "up":
+                self.pos.y += 5
+                self.state = "down"
+            self.idle_time = 1.0
