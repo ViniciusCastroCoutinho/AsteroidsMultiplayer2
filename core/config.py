@@ -108,6 +108,7 @@ UFO_BIG_MISS_CHANCE = 0.35
 
 WHITE = (240, 240, 240)
 BLACK = (0, 0, 0)
+CYAN = (0, 255, 255)
 
 # Per-player ship colors, indexed by `(player_id - 1) % len(PLAYER_COLORS)`.
 # Seven rainbow hues for slots 1-7; slot 8 is white. Wraps for pid >= 9,

@@ -403,10 +403,14 @@ class UFO(Entity):
 
 
 class Powerup(Entity): # TODO
-    def __init__(self, pos: Vec) -> None:
+    def __init__(self, pos: Vec, type:str="freeze") -> None:
         super().__init__()
         self.pos = Vec(pos)
         self.ttl = C.POWERUP_TTL
+        self.width = 20
+        self.type = type
+        self.idle_time = 0
+        self.state = "down"
 
     def update(self, dt: float) -> None:
         """Animate the power up (gentle bob) and handle TTL."""

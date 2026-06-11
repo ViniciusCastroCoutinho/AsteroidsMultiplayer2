@@ -34,6 +34,8 @@ class CollisionResult:
     # (position, kind) — kind is "asteroid", "ufo", or "ship"; World looks up
     # the count/speed/ttl tuple in core.config and spawns the particles.
     particles_to_spawn: list[tuple[Vec, str]] = field(default_factory=list)
+    powerups_to_spawn: list[Vec] = field(default_factory=list)
+    # powerups_to_apply: # TODO apply powerups
 
 
 class CollisionManager:
@@ -92,7 +94,7 @@ class CollisionManager:
             self._split_asteroid(ast, scorer_id=scorer, result=result)
 
     def _destroy_ufo(self, ufo: UFO, result: CollisionResult) -> None:
-        """Kill a UFO and emit its explosion event + particles.
+        """Kill a UFO and emit its explosion event + particles and spawns powerups
 
         Helper shared by the three destruction sites: player bullet,
         asteroid contact, and shield.
@@ -101,6 +103,7 @@ class CollisionManager:
         ufo.kill()
         result.events.append("ship_explosion")
         result.particles_to_spawn.append((pos, "ufo"))
+        result.powerups_to_spawn.append(pos)
 
     def _ufo_vs_player_bullets(
         self,
@@ -264,5 +267,15 @@ class CollisionManager:
             )
             result.asteroids_to_spawn.append((pos, dirv * speed, new_size))
 
-    def _ship_vs_powerup(self, ships: dict[PlayerId, Ship], powerups: list[Powerup], result: CollisionResult): # TODO
-        pass
+    def _ship_vs_powerup(
+            self,
+            ships: dict[PlayerId, Ship],
+            powerups: list[Powerup],
+            result: CollisionResult
+    ): # TODO
+        for ship in ships.values():
+            for powerup in powerups:
+                if (powerup.pos - ship.pos).length() < (powerup.width + ship.r):
+                    powerup.kill()
+                    result.events.append("powerup_acquired")
+                    # result.powerups_to_apply.append() # TODO apply powerups

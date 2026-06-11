@@ -149,6 +149,9 @@ class World:
         target = self._get_nearest_ship_pos(pos)
         self.ufos.append(UFO(pos, small, target_pos=target))
 
+    def spawn_powerup(self, pos:Vec):
+        self.powerups.append(Powerup(pos))
+
     def update_local_visual(
         self, dt: float, local_player_id: PlayerId | None = None
     ) -> None:
@@ -210,6 +213,8 @@ class World:
             bullet.update(dt)
         for particle in self.particles:
             particle.update(dt)
+        for powerup in self.powerups:
+            powerup.update(dt)
 
         self._update_ufos(dt)
         self._update_timers(dt)
@@ -381,6 +386,9 @@ class World:
                 self._spawn_particles(Vec(ship.pos), "ship")
                 self._ship_die(ship)
 
+        for pos in result.powerups_to_spawn:
+            self.spawn_powerup(pos)
+
     def _spawn_particles(self, pos: Vec, kind: str) -> None:
         self.particle_events.append((kind, Vec(pos)))
         count, sp_min, sp_max, ttl = {
@@ -439,3 +447,4 @@ class World:
         self.asteroids = [a for a in self.asteroids if a.alive]
         self.ufos = [u for u in self.ufos if u.alive]
         self.particles = [p for p in self.particles if p.alive]
+        self.powerups = [p for p in self.powerups if p.alive]
