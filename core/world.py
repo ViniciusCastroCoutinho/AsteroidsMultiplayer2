@@ -8,7 +8,7 @@ from random import uniform
 from core import config as C
 from core.collisions import CollisionManager
 from core.commands import PlayerCommand
-from core.entities import UFO, Asteroid, Bullet, Particle, Ship
+from core.entities import UFO, Asteroid, Bullet, Particle, Ship, Powerup
 from core.utils import Countdown, Vec, rand_edge_pos, wrap_pos
 
 PlayerId = int
@@ -39,6 +39,7 @@ class World:
         self.asteroids: list[Asteroid] = []
         self.ufos: list[UFO] = []
         self.particles: list[Particle] = []
+        self.powerups: list[Powerup] = []
 
         self.scores: dict[PlayerId, int] = {}
         self.lives: dict[PlayerId, int] = {}
@@ -148,6 +149,9 @@ class World:
         target = self._get_nearest_ship_pos(pos)
         self.ufos.append(UFO(pos, small, target_pos=target))
 
+    def spawn_powerup(self, pos:Vec):
+        self.powerups.append(Powerup(pos))
+
     def update_local_visual(
         self, dt: float, local_player_id: PlayerId | None = None
     ) -> None:
@@ -209,6 +213,8 @@ class World:
             bullet.update(dt)
         for particle in self.particles:
             particle.update(dt)
+        for powerup in self.powerups:
+            powerup.update(dt)
 
         self._update_ufos(dt)
         self._update_timers(dt)
@@ -354,6 +360,7 @@ class World:
             self.bullets,
             self.asteroids,
             self.ufos,
+            self.powerups
         )
 
         self.events.extend(result.events)
@@ -378,6 +385,9 @@ class World:
             if ship is not None:
                 self._spawn_particles(Vec(ship.pos), "ship")
                 self._ship_die(ship)
+
+        for pos in result.powerups_to_spawn:
+            self.spawn_powerup(pos)
 
     def _spawn_particles(self, pos: Vec, kind: str) -> None:
         self.particle_events.append((kind, Vec(pos)))
@@ -437,3 +447,4 @@ class World:
         self.asteroids = [a for a in self.asteroids if a.alive]
         self.ufos = [u for u in self.ufos if u.alive]
         self.particles = [p for p in self.particles if p.alive]
+        self.powerups = [p for p in self.powerups if p.alive]

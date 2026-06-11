@@ -1,10 +1,11 @@
 """Client-side rendering (pygame)."""
 
 import pygame as pg
+import pygame.font
 
 from client.camera import Camera
 from core import config as C
-from core.entities import UFO, Asteroid, Bullet, Particle, Ship
+from core.entities import UFO, Asteroid, Bullet, Particle, Ship, Powerup
 from core.scene import SceneState
 from core.utils import Vec, angle_to_vec
 
@@ -57,6 +58,8 @@ class Renderer:
         for ship in world.ships.values():
             self._draw_ship(ship)
             self._draw_ship_name(ship, world)
+        for powerup in world.powerups:
+            self._draw_powerup(powerup)
 
     def draw_hud(
         self,
@@ -118,8 +121,9 @@ class Renderer:
         text: str,
         x: int,
         y: int,
+        color: tuple = C.WHITE
     ) -> None:
-        label = font.render(text, True, self.config.WHITE)
+        label = font.render(text, True, color)
         self.screen.blit(label, (x, y))
 
     def _draw_centered(self, font: pg.font.Font, text: str, y: int) -> None:
@@ -213,3 +217,13 @@ class Renderer:
         cup = pg.Rect(0, 0, int(width * 0.5), int(height * 0.7))
         cup.center = (cx, cy - int(height * 0.3))
         pg.draw.ellipse(self.screen, self.config.WHITE, cup, width=1)
+
+    def _draw_powerup(self, powerup: Powerup): # TODO
+        x, y = self.camera.world_to_screen(powerup.pos)
+
+        # rect = pg.Rect(0, 0, powerup.width, powerup.width)
+        # rect.x, rect.y = x, y
+        # pg.draw.rect(self.screen, C.WHITE, rect, width=1) # for debugging purposes only
+
+        self._draw_text(pygame.font.Font(size=72), "*", x, y, C.CYAN)
+

@@ -56,6 +56,10 @@ HYPERSPACE_SAFE_MARGIN = 20
 SHIELD_DURATION = 3.0
 SHIELD_COOLDOWN = 10.0
 
+
+POWERUP_TTL = 20.0
+FREEZE_DURATION = 3.0
+
 # Explosion particles: (count, speed_min, speed_max, ttl)
 PARTICLE_ASTEROID = (8, 60.0, 140.0, 0.6)
 PARTICLE_UFO = (12, 100.0, 200.0, 0.8)
@@ -104,6 +108,7 @@ UFO_BIG_MISS_CHANCE = 0.35
 
 WHITE = (240, 240, 240)
 BLACK = (0, 0, 0)
+CYAN = (0, 255, 255)
 
 # Per-player ship colors, indexed by `(player_id - 1) % len(PLAYER_COLORS)`.
 # Seven rainbow hues for slots 1-7; slot 8 is white. Wraps for pid >= 9,
