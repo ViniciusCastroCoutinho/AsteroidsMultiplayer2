@@ -151,6 +151,14 @@ def world_to_snapshot(
             }
             for u in world.ufos
         ],
+        "powerups": [
+            {
+                "x": _r(p.pos.x),
+                "y": _r(p.pos.y),
+                "type": p.type,
+            }
+            for p in world.powerups
+        ],
         "scores": {str(pid): score for pid, score in world.scores.items()},
         "lives": {str(pid): lives for pid, lives in world.lives.items()},
         "deaths": {str(pid): n for pid, n in world.deaths.items()},
@@ -166,6 +174,7 @@ def world_to_snapshot(
         "names": {str(pid): name for pid, name in (names or {}).items()},
         "match_state": world.match_state,
         "time_remaining": _r(world.match_timer.remaining),
+        "freeze_remaining": _r(world.freeze_timer.remaining),
         "frags": {str(pid): n for pid, n in world.frags.items()},
         "winner_id": world.winner_id,
         "wave": world.wave,

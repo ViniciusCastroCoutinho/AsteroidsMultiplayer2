@@ -12,7 +12,7 @@ from __future__ import annotations
 
 from typing import Any
 
-from core.entities import UFO, Asteroid, Bullet, Ship
+from core.entities import UFO, Asteroid, Bullet, Ship, Powerup
 from core.utils import Countdown, Vec
 from core.world import World
 
@@ -39,6 +39,10 @@ def snapshot_to_world(snap: dict[str, Any], world: World) -> None:
         for a in snap["asteroids"]
     ]
     world.ufos = [_build_ufo(u) for u in snap["ufos"]]
+    world.powerups = [
+        Powerup(Vec(p["x"], p["y"]), type=p.get("type", "freeze"))
+        for p in snap.get("powerups", [])
+    ]
 
     world.scores = {int(pid): score for pid, score in snap["scores"].items()}
     world.lives = {int(pid): lives for pid, lives in snap["lives"].items()}
@@ -53,6 +57,7 @@ def snapshot_to_world(snap: dict[str, Any], world: World) -> None:
     }
     world.match_state = snap.get("match_state", "running")
     world.match_timer.reset(snap.get("time_remaining", 0.0))
+    world.freeze_timer.reset(snap.get("freeze_remaining", 0.0))
     world.winner_id = snap.get("winner_id")
     world.wave = snap["wave"]
     world.game_over = snap["game_over"]
