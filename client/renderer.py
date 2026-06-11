@@ -221,9 +221,9 @@ class Renderer:
     def _draw_powerup(self, powerup: Powerup): # TODO
         x, y = self.camera.world_to_screen(powerup.pos)
 
-        rect = pg.Rect(0, 0, powerup.width, powerup.width)
-        rect.x, rect.y = x, y
-        pg.draw.rect(self.screen, C.WHITE, rect, width=1) # for debugging purposes only
+        # rect = pg.Rect(0, 0, powerup.width, powerup.width)
+        # rect.x, rect.y = x, y
+        # pg.draw.rect(self.screen, C.WHITE, rect, width=1) # for debugging purposes only
 
         self._draw_text(pygame.font.Font(size=72), "*", x, y, C.CYAN)
 
