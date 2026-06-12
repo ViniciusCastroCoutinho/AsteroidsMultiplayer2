@@ -58,6 +58,7 @@ class World:
         # Match-end clock; reset on lobby -> running, ticked only while
         # the match is running, latched once the match ends.
         self.match_timer: Countdown = Countdown(0.0)
+        self.freeze_timer = Countdown(0.0)
         self.winner_id: int | None = None
 
         self.events: list[str] = []
@@ -207,8 +208,9 @@ class World:
 
         for ship in self.ships.values():
             ship.update(dt)
-        for asteroid in self.asteroids:
-            asteroid.update(dt)
+        if not self.freeze_timer.active:
+            for asteroid in self.asteroids:
+                asteroid.update(dt)
         for bullet in self.bullets:
             bullet.update(dt)
         for particle in self.particles:
@@ -216,7 +218,8 @@ class World:
         for powerup in self.powerups:
             powerup.update(dt)
 
-        self._update_ufos(dt)
+        if not self.freeze_timer.active:
+            self._update_ufos(dt)
         self._update_timers(dt)
         self._update_respawns(dt)
         self._handle_collisions()
@@ -341,13 +344,18 @@ class World:
         return Vec(uniform(0, C.WORLD_WIDTH), uniform(0, C.WORLD_HEIGHT))
 
     def _update_timers(self, dt: float) -> None:
-        if self.ufo_timer.tick(dt):
-            self.spawn_ufo()
-            self.ufo_timer.reset(C.UFO_SPAWN_EVERY)
+        self.freeze_timer.tick(dt)
+        if not self.freeze_timer.active:
+            if self.ufo_timer.tick(dt):
+                self.spawn_ufo()
+                self.ufo_timer.reset(C.UFO_SPAWN_EVERY)
         self.extra_life_notice.tick(dt)
 
     def _maybe_start_next_wave(self, dt: float) -> None:
         if self.asteroids:
+            return
+
+        if self.freeze_timer.active:
             return
 
         if self.wave_cool.tick(dt):
@@ -388,6 +396,10 @@ class World:
 
         for pos in result.powerups_to_spawn:
             self.spawn_powerup(pos)
+
+        for p_type in result.powerups_to_apply:
+            if p_type == "freeze":
+                self.freeze_timer.reset(C.FREEZE_DURATION)
 
     def _spawn_particles(self, pos: Vec, kind: str) -> None:
         self.particle_events.append((kind, Vec(pos)))

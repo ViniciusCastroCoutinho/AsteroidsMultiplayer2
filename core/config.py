@@ -59,6 +59,7 @@ SHIELD_COOLDOWN = 10.0
 
 POWERUP_TTL = 20.0
 FREEZE_DURATION = 3.0
+POWERUP_DROP_CHANCE_ASTEROID = 0.07
 
 # Explosion particles: (count, speed_min, speed_max, ttl)
 PARTICLE_ASTEROID = (8, 60.0, 140.0, 0.6)

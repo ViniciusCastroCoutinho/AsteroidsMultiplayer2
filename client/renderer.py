@@ -46,15 +46,16 @@ class Renderer:
         self.screen.fill(self.config.BLACK)
 
     def draw_world(self, world: object) -> None:
+        frozen = getattr(world, "freeze_timer", None) is not None and world.freeze_timer.active
         # Order matters: bottom layers drawn first.
         for particle in world.particles:
             self._draw_particle(particle)
         for bullet in world.bullets:
             self._draw_bullet(bullet)
         for asteroid in world.asteroids:
-            self._draw_asteroid(asteroid)
+            self._draw_asteroid(asteroid, frozen=frozen)
         for ufo in world.ufos:
-            self._draw_ufo(ufo)
+            self._draw_ufo(ufo, frozen=frozen)
         for ship in world.ships.values():
             self._draw_ship(ship)
             self._draw_ship_name(ship, world)
@@ -146,14 +147,15 @@ class Renderer:
         rect = pg.Rect(sx, sy, 2, 2)
         self.screen.fill(self.config.WHITE, rect)
 
-    def _draw_asteroid(self, asteroid: Asteroid) -> None:
+    def _draw_asteroid(self, asteroid: Asteroid, frozen: bool = False) -> None:
         ox, oy = self.camera.world_to_screen(asteroid.pos)
         scale = self.camera.scale
         points = [
             (ox + int(p.x * scale), oy + int(p.y * scale))
             for p in asteroid.poly
         ]
-        pg.draw.polygon(self.screen, self.config.WHITE, points, width=1)
+        color = self.config.CYAN if frozen else self.config.WHITE
+        pg.draw.polygon(self.screen, color, points, width=1)
 
     def _draw_ship(self, ship: Ship) -> None:
         color = color_for_player(ship.player_id, self.config.PLAYER_COLORS)
@@ -204,7 +206,7 @@ class Renderer:
         sx -= label.get_width() // 2
         self.screen.blit(label, (sx, sy))
 
-    def _draw_ufo(self, ufo: UFO) -> None:
+    def _draw_ufo(self, ufo: UFO, frozen: bool = False) -> None:
         cx, cy = self.camera.world_to_screen(ufo.pos)
         scaled_r = max(int(ufo.r * self.camera.scale), 4)
         width = scaled_r * 2
@@ -212,18 +214,18 @@ class Renderer:
 
         body = pg.Rect(0, 0, width, height)
         body.center = (cx, cy)
-        pg.draw.ellipse(self.screen, self.config.WHITE, body, width=1)
+        color = self.config.CYAN if frozen else self.config.WHITE
+        pg.draw.ellipse(self.screen, color, body, width=1)
 
         cup = pg.Rect(0, 0, int(width * 0.5), int(height * 0.7))
         cup.center = (cx, cy - int(height * 0.3))
-        pg.draw.ellipse(self.screen, self.config.WHITE, cup, width=1)
+        pg.draw.ellipse(self.screen, color, cup, width=1)
 
-    def _draw_powerup(self, powerup: Powerup): # TODO
+    def _draw_powerup(self, powerup: Powerup) -> None:
         x, y = self.camera.world_to_screen(powerup.pos)
-
-        # rect = pg.Rect(0, 0, powerup.width, powerup.width)
-        # rect.x, rect.y = x, y
-        # pg.draw.rect(self.screen, C.WHITE, rect, width=1) # for debugging purposes only
-
-        self._draw_text(pygame.font.Font(size=72), "*", x, y, C.CYAN)
+        scale = self.camera.scale
+        radius = int(powerup.width * 0.8 * scale)
+        pg.draw.circle(self.screen, self.config.CYAN, (int(x), int(y)), radius, width=2)
+        label = self.font.render("F", True, self.config.CYAN)
+        self.screen.blit(label, (int(x - label.get_width() / 2), int(y - label.get_height() / 2)))
 

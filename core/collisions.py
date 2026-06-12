@@ -3,7 +3,7 @@
 from __future__ import annotations
 
 from dataclasses import dataclass, field
-from random import uniform
+from random import random, uniform
 
 from core import config as C
 from core.entities import (
@@ -35,7 +35,7 @@ class CollisionResult:
     # the count/speed/ttl tuple in core.config and spawns the particles.
     particles_to_spawn: list[tuple[Vec, str]] = field(default_factory=list)
     powerups_to_spawn: list[Vec] = field(default_factory=list)
-    # powerups_to_apply: # TODO apply powerups
+    powerups_to_apply: list[str] = field(default_factory=list)
 
 
 class CollisionManager:
@@ -267,15 +267,18 @@ class CollisionManager:
             )
             result.asteroids_to_spawn.append((pos, dirv * speed, new_size))
 
+        if random() < C.POWERUP_DROP_CHANCE_ASTEROID:
+            result.powerups_to_spawn.append(pos)
+
     def _ship_vs_powerup(
             self,
             ships: dict[PlayerId, Ship],
             powerups: list[Powerup],
             result: CollisionResult
-    ): # TODO
+    ):
         for ship in ships.values():
             for powerup in powerups:
                 if (powerup.pos - ship.pos).length() < (powerup.width + ship.r):
                     powerup.kill()
                     result.events.append("powerup_acquired")
-                    # result.powerups_to_apply.append() # TODO apply powerups
+                    result.powerups_to_apply.append(powerup.type)
